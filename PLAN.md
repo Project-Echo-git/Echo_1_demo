@@ -21,6 +21,7 @@ Every change made during building, newest last.
 - 2026-12-19 · Added `faster-whisper` and `sounddevice` · local speech-to-text and microphone recording · big: user
 - 2026-12-19 · English only, default microphone, Enter stops and sends directly · simplest to use · big: user
 - 2026-12-19 · Model `base.en` with a hint listing robot commands · without the hint "nod" was heard as "not" · small: Claude
+- 2026-12-19 · Mocked the neck Pico in the `/voice` chat test · startup centring could move the real neck during tests · small: Claude
 
 ## How to use
 Filled in at the end: how to run, test and extend the result.
