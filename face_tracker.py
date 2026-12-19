@@ -112,6 +112,8 @@ def run_tracking(detector, source="percipio", camera_index=0, on_target=None):
     try:
         while True:
             ok, frame = camera.read()
+            # frame size is 1280x720 for Percipio
+            frame = cv2.resize(frame, (640, 360), interpolation=cv2.INTER_AREA)
             if not ok:
                 raise RuntimeError(
                     f"Cannot read {source} camera. Close other camera apps and check the connection."

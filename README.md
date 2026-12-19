@@ -140,7 +140,7 @@ RGB frame → object detector → object names → another skill or application
 - Cameras provide frames through `read()` and close through `release()`.
 - `FaceTracker.update(frame)` and `PersonTracker.update(frame)` return `(error_x, error_y)`. When no target is confirmed, they return `(None, None)` so the controller holds position.
 - Positive X means right of the frame centre; positive Y means above it. Each tracker has its own configurable `target_point` inside the detected box. The existing face and person aim points are preserved.
-- `TargetController.update(error_x, error_y)` returns `(angle_x, angle_y)` and sends them when a Pico is attached. Tracking is limited to 60–120 degrees.
+- `TargetController.update(error_x, error_y)` returns `(angle_x, angle_y)` and sends them when a Pico is attached. Tracking is limited to 0–270 degrees.
 - `ObjectDetector.detect(frame)` returns names such as `["bottle", "cup"]`. The existing exclusions for person, chair, and backpack remain configurable through `excluded_names`.
 - `send_angles(part, *angles)` sends one angle per configured pin, in pin order.
 
@@ -148,7 +148,7 @@ RGB frame → object detector → object names → another skill or application
 
 Picos are configured in the `PICOS` dictionary in `classes.py`. Currently, `neck` uses the Pico named `left_pico`, with GP28 first and GP19 second. Set its port explicitly when connecting multiple Picos; automatic detection requires exactly one connected Pico.
 
-Copy `pico/pico_receiver.py` to the Pico as its single `code.py` file. It needs CircuitPython and the `adafruit_motor` library. The current receiver starts both servos at 90 degrees and accepts 0–180 degrees. Servos 3–5 are commented out for manual configuration.
+Copy `pico/pico_receiver.py` to the Pico as its single `code.py` file. It needs CircuitPython and the `adafruit_motor` library. The current receiver starts both servos at 90 degrees and accepts 0–270 degrees. Servos 3–5 are commented out for manual configuration.
 
 ```python
 from classes import PICOS

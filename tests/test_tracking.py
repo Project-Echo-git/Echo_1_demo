@@ -37,10 +37,10 @@ class TargetTests(unittest.TestCase):
                 for _ in range(200):
                     controller.update(error, error)
         angles = [call.args for call in pico.send_angles.call_args_list]
-        self.assertTrue(all(60 <= x <= 120 and 60 <= y <= 120 for x, y in angles))
+        self.assertTrue(all(0 <= x <= 270 and 0 <= y <= 270 for x, y in angles))
         for axis in (0, 1):
-            self.assertEqual(min(a[axis] for a in angles), 60)
-            self.assertEqual(max(a[axis] for a in angles), 120)
+            self.assertEqual(min(a[axis] for a in angles), 0)
+            self.assertEqual(max(a[axis] for a in angles), 270)
         previous = (controller.angle_x, controller.angle_y)
         count = pico.send_angles.call_count
         controller.update(None, None)
