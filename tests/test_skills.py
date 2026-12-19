@@ -102,8 +102,11 @@ class SkillTests(unittest.TestCase):
                 getattr(robot, method)()
                 commands = [tuple(map(float, call.args[0].decode().strip().split(","))) for call in serial.return_value.write.call_args_list]
                 self.assertTrue(all(len(command) == 2 and command[1 - axis] == 90 for command in commands))
+                self.assertEqual(commands[0], (90, 90))
                 self.assertEqual(commands[-1], (90, 90))
-                self.assertTrue(all(60 <= angle <= 120 for command in commands for angle in command))
+                self.assertTrue(all(0 <= angle <= 270 for command in commands for angle in command))
+                self.assertEqual(min(command[axis] for command in commands), 0)
+                self.assertEqual(max(command[axis] for command in commands), 270)
                 serial.return_value.close.assert_called_once()
 
 

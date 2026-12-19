@@ -5,6 +5,7 @@ from unittest.mock import MagicMock, patch
 
 import numpy as np
 
+import classes
 import launch
 import voice_input
 
@@ -70,6 +71,7 @@ class VoiceInputTests(unittest.TestCase):
         with patch("launch.parse_args", return_value=SimpleNamespace(skill=None)), \
                 patch("launch.sys.executable", "python"), patch("launch.Path") as path, \
                 patch("builtins.input", side_effect=["/voice", "/exit"]), patch("builtins.print"), \
+                patch.dict(classes.PICOS, neck=MagicMock()), \
                 patch("voice_input.load_model"), patch("voice_input.record"), \
                 patch("voice_input.transcribe", return_value="look at me"), patch("launch.run") as run:
             path.return_value.resolve.return_value = path.return_value

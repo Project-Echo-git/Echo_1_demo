@@ -1,12 +1,12 @@
 # ECHO 1
 
-ECHO 1 is a robot with a camera in its head, a moving neck and two arms. You talk to it from the terminal, by typing or with `/voice`, and it can follow your face, recognise objects, and nod or shake its head to answer.
+ECHO 1 is a robot with a camera in its head, a moving neck and two arms. You talk to it from the terminal, by typing, with `/voice`, or hands-free with `/talk`, and it can follow your face, recognise objects, and nod or shake its head to answer.
 
 ![ECHO 1 on a table, with a white camera head, a red left hand and a white right hand](docs/images/echo-1.jpg)
 
 The chat runs on your own computer with Llama 3.2 1B through Ollama, so there is no API key to set up. The arms are built but can't be controlled from this code yet.
 
-[Run the chat](#run-the-robot-chat) · [Use your voice](#speak-a-prompt) · [First-time setup](#local-model-setup) · [Add a skill](#build-a-new-skill)
+[Run the chat](#run-the-robot-chat) · [Use your voice](#speak-a-prompt) · [Have a conversation](#have-a-conversation) · [First-time setup](#local-model-setup) · [Add a skill](#build-a-new-skill)
 
 ## What the robot can do
 
@@ -41,16 +41,17 @@ Type a prompt at `You >`, or type `/voice` to speak it. The robot replies, displ
 | `what is 2 plus 2?` | Gives a text answer without a yes/no gesture. |
 | `what is this object?` | Starts object detection and reports the detected name. |
 
-Simple numeric comparisons are calculated directly. Other questions use Llama, so answers can be wrong. Keep prompts short and clear. Replies are shown as text; there are no audio replies.
+Simple numeric comparisons are calculated directly. Other questions use Llama, so answers can be wrong. Keep prompts short and clear. Replies are shown as text. Only `/talk` also speaks them.
 
 | Chat command | What it does |
 | --- | --- |
 | `/voice` | Records your voice and sends it as the prompt. See [Speak a prompt](#speak-a-prompt). |
+| `/talk` | Keeps the microphone open for a spoken conversation. See [Have a conversation](#have-a-conversation). |
 | `/skills` | Lists the available skill names. |
 | `/clear` | Clears the conversation history. |
 | `/exit` | Closes the chat. `exit` and `quit` also work. |
 
-Skills run sequentially. While tracking is active, press Q or Escape in the camera window, or close that window, to return to the chat or continue the next skill. The chat does not accept another prompt while a skill is running. Timed tracking, simultaneous skills, and decisions based on future sensor results are not supported.
+In the typed chat, skills run sequentially. While tracking is active, press Q or Escape in the camera window, or close that window, to return to the chat or continue the next skill. The chat does not accept another prompt while a skill is running. Timed tracking, simultaneous skills, and decisions based on future sensor results are not supported.
 
 ## Speak a prompt
 
@@ -79,6 +80,31 @@ Then start the chat with `python launch.py` and:
 - Typed chat works without the voice packages.
 
 Change `SPEECH_MODEL` in `voice_input.py` to use another English Whisper model, such as `small.en`, which is slower but more accurate. Add words that are often misheard to `SPEECH_HINT`.
+
+## Have a conversation
+
+`/talk` keeps the microphone open, so you can talk to the robot without typing, and it answers out loud. It needs the two voice packages from [Speak a prompt](#speak-a-prompt) and Llama from [Local model setup](#local-model-setup).
+
+Start the chat with `python launch.py`, type `/talk`, and wait for "Hi, I'm listening". Then speak English in normal sentences:
+
+| Say something like | What it does |
+| --- | --- |
+| "Can you look at me?" or "Look at my face" | Tracks you until you stop it. |
+| "Look at me for five seconds and then look away" | Tracks for that long, then looks straight ahead. |
+| "Nod twice and then shake your head" | Runs the gestures in that order. |
+| "What do you see?" | Detects an object and says its name. |
+| "Look straight" | Moves the neck back to 90 degrees. |
+| "Stop" | Ends tracking or object detection and cancels what is waiting. |
+| "Stop looking at me" | Also looks straight ahead. |
+| "Goodbye" or "exit" | Returns to the typed chat. Ctrl+C also works. |
+
+Anything else is answered by Llama, also while the robot is tracking you.
+
+- **It reacts to everyone it hears.** Requests start straight away, so keep the area around the neck clear.
+- **It cannot hear you while it is speaking**, not even "stop". Pressing Q in the camera window always ends tracking.
+- A nod or shake cannot be stopped halfway.
+- Fixed rules recognise the requests, so unusual wording can be missed. Add phrases to `ACTIONS` in `talk.py`.
+- The voice comes from Windows. Change `VOICE_NAME` in `voice_output.py` to use another installed voice.
 
 ## Local model setup
 
@@ -149,6 +175,8 @@ For a movement skill, follow the same pattern as face tracking: connect the trac
 | Input | `percipio_rgb.py` | Supplies RGB frames from the Percipio camera. |
 | Input, planned | `percipio_depth.py` | Future depth input. This module is not implemented yet. |
 | Input | `voice_input.py` | Records the microphone for `/voice` and returns the speech as prompt text. |
+| Input | `talk.py` | Runs the `/talk` conversation: listens, recognises requests and answers. |
+| Output | `voice_output.py` | Speaks text aloud for `/talk` with the voices built into Windows. |
 | Vision | `object_detection.py` | Detects COCO objects and returns a list of unique object names. |
 | Vision | `face_tracker.py` | Detects faces and calculates its own X/Y pixel error. |
 | Vision | `person_tracker.py` | Detects people and calculates its own X/Y pixel error. |
@@ -178,7 +206,7 @@ RGB frame → object detector → object names → another skill or application
 - Cameras provide frames through `read()` and close through `release()`.
 - `FaceTracker.update(frame)` and `PersonTracker.update(frame)` return `(error_x, error_y)`. When no target is confirmed, they return `(None, None)` so the controller holds position.
 - Positive X means right of the frame centre; positive Y means above it. Each tracker has its own configurable `target_point` inside the detected box. The existing face and person aim points are preserved.
-- `TargetController.update(error_x, error_y)` returns `(angle_x, angle_y)` and sends them when a Pico is attached. Tracking is limited to 60–120 degrees.
+- `TargetController.update(error_x, error_y)` returns `(angle_x, angle_y)` and sends them when a Pico is attached. Tracking is limited to 0–270 degrees.
 - `ObjectDetector.detect(frame)` returns names such as `["bottle", "cup"]`. The existing exclusions for person, chair, and backpack remain configurable through `excluded_names`.
 - `send_angles(part, *angles)` sends one angle per configured pin, in pin order.
 
@@ -186,7 +214,7 @@ RGB frame → object detector → object names → another skill or application
 
 Picos are configured in the `PICOS` dictionary in `classes.py`. Currently, `neck` uses the Pico named `left_pico`, with GP28 first and GP19 second. Set its port explicitly when connecting multiple Picos; automatic detection requires exactly one connected Pico.
 
-Copy `pico/pico_receiver.py` to the Pico as its single `code.py` file. It needs CircuitPython and the `adafruit_motor` library. The current receiver starts both servos at 90 degrees and accepts 0–180 degrees. Servos 3–5 are commented out for manual configuration.
+Copy `pico/pico_receiver.py` to the Pico as its single `code.py` file. It needs CircuitPython and the `adafruit_motor` library. The current receiver starts both servos at 90 degrees and accepts 0–270 degrees. Servos 3–5 are commented out for manual configuration.
 
 ```python
 from classes import PICOS

@@ -28,8 +28,8 @@ class ReceiverTests(unittest.TestCase):
                 "pwmio": SimpleNamespace(PWMOut=Mock()),
                 "adafruit_motor": SimpleNamespace(servo=servo),
             }
-            valid = ",".join(str(70 + i) for i in range(count))
-            invalid = ["bad", "90", ",".join(["181"] * count), ",".join(["nan"] * count)]
+            valid = "0,270"
+            invalid = ["bad", "90", "-1,135", "135,271", ",".join(["nan"] * count)]
             data = valid + "\n" + "\n".join(invalid) + "\n"
             with patch.dict("sys.modules", modules), patch("sys.stdin", Input(data)):
                 namespace = {}
@@ -37,7 +37,7 @@ class ReceiverTests(unittest.TestCase):
                     code = source.read()
                 with self.assertRaises(StopReceiver):
                     exec(compile(code, "pico_receiver.py", "exec"), namespace)
-            self.assertEqual([motor.angle for motor in motors], list(range(70, 70 + count)))
+            self.assertEqual([motor.angle for motor in motors], [0, 270])
 
 
 if __name__ == "__main__":
