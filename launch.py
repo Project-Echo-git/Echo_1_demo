@@ -283,6 +283,10 @@ def main():
             elif skill == "/clear":
                 history.clear()
                 say("Robot", "Conversation cleared. What shall we do?")
+            elif skill == "/talk":
+                from talk import talk
+
+                talk(history)
             else:
                 say("Robot", "Thinking...")
                 run(skill, history)
