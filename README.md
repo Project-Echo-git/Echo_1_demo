@@ -1,6 +1,12 @@
-# Modular robot code
+# ECHO 1
 
-The robot's capabilities are built from separate modules. Start by choosing a skill, or combine the modules into a new one. `classes.py` defines the robot and its skills; `launch.py` provides a terminal chat that turns prompts into skills using Llama 3.2 1B through local Ollama. No OpenAI API key or credits are needed.
+ECHO 1 is a robot with a camera in its head, a moving neck and two arms. You talk to it from the terminal, by typing or with `/voice`, and it can follow your face, recognise objects, and nod or shake its head to answer.
+
+![ECHO 1 on a table, with a white camera head, a red left hand and a white right hand](docs/images/echo-1.jpg)
+
+The chat runs on your own computer with Llama 3.2 1B through Ollama, so there is no API key to set up. The arms are built but can't be controlled from this code yet.
+
+[Run the chat](#run-the-robot-chat) · [Use your voice](#speak-a-prompt) · [First-time setup](#local-model-setup) · [Add a skill](#build-a-new-skill)
 
 ## What the robot can do
 
@@ -14,13 +20,15 @@ The robot's capabilities are built from separate modules. Start by choosing a sk
 
 ## Run the robot chat
 
+![Two people standing beside ECHO 1 during a demo at RoboHouse](docs/images/echo-1-demo.jpg)
+
 Run this from the project folder:
 
 ```powershell
 python launch.py
 ```
 
-Type a prompt at `You >`. The robot replies, displays the selected skills, and runs them in order. Conversation stays in memory until you exit or use `/clear`.
+Type a prompt at `You >`, or type `/voice` to speak it. The robot replies, displays the selected skills, and runs them in order. Conversation stays in memory until you exit or use `/clear`.
 
 | Prompt | Behaviour |
 | --- | --- |
@@ -33,15 +41,44 @@ Type a prompt at `You >`. The robot replies, displays the selected skills, and r
 | `what is 2 plus 2?` | Gives a text answer without a yes/no gesture. |
 | `what is this object?` | Starts object detection and reports the detected name. |
 
-Simple numeric comparisons are calculated directly. Other questions use Llama, so answers can be wrong. Keep prompts short and clear. The interface displays text; it does not provide speech input or audio replies.
+Simple numeric comparisons are calculated directly. Other questions use Llama, so answers can be wrong. Keep prompts short and clear. Replies are shown as text; there are no audio replies.
 
 | Chat command | What it does |
 | --- | --- |
+| `/voice` | Records your voice and sends it as the prompt. See [Speak a prompt](#speak-a-prompt). |
 | `/skills` | Lists the available skill names. |
 | `/clear` | Clears the conversation history. |
 | `/exit` | Closes the chat. `exit` and `quit` also work. |
 
 Skills run sequentially. While tracking is active, press Q or Escape in the camera window, or close that window, to return to the chat or continue the next skill. The chat does not accept another prompt while a skill is running. Timed tracking, simultaneous skills, and decisions based on future sensor results are not supported.
+
+## Speak a prompt
+
+Install the two voice packages once in the project's environment:
+
+```powershell
+.venv\Scripts\python.exe -m pip install faster-whisper sounddevice
+```
+
+Then start the chat with `python launch.py` and:
+
+1. Type `/voice` and press Enter.
+2. Wait for `Recording with <microphone name>`, then speak in English.
+3. Press Enter to stop. The text is shown and **sent straight away**, as if you had typed it.
+
+```text
+  You > /voice
+  Recording with Microphone Array. Press Enter to stop and send.
+  You (voice) > Look at me.
+```
+
+- The text is not shown for approval first, so a misheard command can move the robot.
+- If no speech is heard, nothing is sent. Pressing Ctrl+C while recording closes the chat.
+- The system's default microphone is used. To use another one, change the default input in your sound settings.
+- Speech is converted on your computer with the Whisper `base.en` model and is not uploaded. The model (about 145 MB) downloads on first use, which needs an internet connection.
+- Typed chat works without the voice packages.
+
+Change `SPEECH_MODEL` in `voice_input.py` to use another English Whisper model, such as `small.en`, which is slower but more accurate. Add words that are often misheard to `SPEECH_HINT`.
 
 ## Local model setup
 
@@ -111,6 +148,7 @@ For a movement skill, follow the same pattern as face tracking: connect the trac
 | --- | --- | --- |
 | Input | `percipio_rgb.py` | Supplies RGB frames from the Percipio camera. |
 | Input, planned | `percipio_depth.py` | Future depth input. This module is not implemented yet. |
+| Input | `voice_input.py` | Records the microphone for `/voice` and returns the speech as prompt text. |
 | Vision | `object_detection.py` | Detects COCO objects and returns a list of unique object names. |
 | Vision | `face_tracker.py` | Detects faces and calculates its own X/Y pixel error. |
 | Vision | `person_tracker.py` | Detects people and calculates its own X/Y pixel error. |
