@@ -270,7 +270,7 @@ def main():
     history = []
     while True:
         try:
-            skill = (args.skill if args.skill is not None else input("  You > ")).strip()
+            skill = (args.skill if args.skill is not None else read_prompt("  You > ")).strip()
             if not skill:
                 if args.skill is not None:
                     return 0
